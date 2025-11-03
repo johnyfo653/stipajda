@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🕒 Štípačka AI 2025 – Glass Edition</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#f5f8ff" />
+
+<style>
+:root {
+ --blue:#0A84FF;--green:#32D74B;--red:#FF453A;--yellow:#FFD60A;
+ --bg:linear-gradient(180deg,#f8fbff 0%,#e5ebf6 100%);
+ --glass:rgba(255,255,255,0.55);--border:rgba(255,255,255,0.35);
+ --shadow:0 8px 32px rgba(31,38,135,0.15);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+body{margin:0;background:var(--bg);color:#000;backdrop-filter:blur(20px);}
+h1{margin:0;font-size:1.9em;background:linear-gradient(90deg,#007AFF 0%,#5AC8FA 100%);
+ -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+header{text-align:center;padding:20px 10px;margin-bottom:10px;
+ background:rgba(255,255,255,0.5);border-bottom:1px solid var(--border);
+ backdrop-filter:blur(15px);box-shadow:0 4px 20px rgba(0,0,0,0.05);}
+.card{background:var(--glass);border:1px solid var(--border);box-shadow:var(--shadow);
+ border-radius:14px;padding:15px;width:90%;max-width:480px;margin:16px auto;text-align:center;}
+button{padding:11px 20px;margin:6px;border:none;border-radius:12px;font-size:1em;font-weight:500;
+ color:#fff;cursor:pointer;transition:.2s;box-shadow:0 3px 6px rgba(0,0,0,0.15);}
+button:active{transform:scale(.97);}
+#inBtn{background:linear-gradient(180deg,#34E37A 0%,#26B34F 100%);}
+#outBtn{background:linear-gradient(180deg,#FF5B4D 0%,#E02D1E 100%);}
+#vacBtn{background:linear-gradient(180deg,#FFE26D 0%,#FFC300 100%);color:#000;}
+#manualSave{background:linear-gradient(180deg,#5AC8FA 0%,#007AFF 100%);}
+#deleteDay{background:linear-gradient(180deg,#FF6961 0%,#C71D1A 100%);}
+#pdfMonthBtn,#pdfYearBtn{background:linear-gradient(180deg,#74b6ff 0%,#2475ff 100%);}
+.navbar{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;
+ background:rgba(255,255,255,0.55);backdrop-filter:blur(25px);border-top:1px solid var(--border);
+ padding:8px 0;z-index:200;box-shadow:0 -3px 12px rgba(0,0,0,0.1);border-radius:14px 14px 0 0;}
+.navbar button{flex:1;border:none;background:none;font-size:1.3em;color:#333;}
+.navbar button.active{transform:scale(1.25);filter:brightness(1.3);}
+table{width:95%;margin:auto;border-collapse:collapse;font-size:.95em;}
+th,td{border-bottom:1px solid rgba(0,0,0,0.1);padding:6px;text-align:center;}
+thead tr{background:rgba(240,240,240,0.8);font-weight:600;}
+.hidden{display:none;}
+.summary{margin:12px auto;width:90%;max-width:480px;background:rgba(255,255,255,0.6);
+ border-radius:14px;padding:12px;text-align:center;font-weight:500;box-shadow:var(--shadow);}
+input,select{border:1px solid #ccc;border-radius:8px;padding:6px;width:70%;margin-bottom:8px;text-align:center;}
+</style>
+</head>
+
+<body>
+<header>
+ <h1>🕒 Štípačka AI 2025</h1>
+ <div>Glass Edition • Offline verze</div>
+</header>
+
+<!-- Docházka -->
+<div id="tab-dochazka" class="tab">
+  <div style="text-align:center;">
+    <button id="inBtn">PŘIŠEL JSEM</button>
+    <button id="outBtn">ODCHÁZÍM</button>
+    <button id="vacBtn">🏖️ DOVOLENÁ</button>
+  </div>
+
+  <div class="card">
+    <strong>Dnešní záznam</strong>
+    <p id="todayInfo">Zatím žádný záznam</p>
+  </div>
+
+  <div class="card">
+    <h4>Ruční zadání</h4>
+    <label>Datum:</label><br>
+    <input type="date" id="manualDate"><br>
+    <label>Příchod:</label><br>
+    <input type="time" id="manualIn"><br>
+    <label>Odchod:</label><br>
+    <input type="time" id="manualOut"><br>
+    <button id="manualSave">💾 Uložit ručně</button><br>
+    <button id="deleteDay">🗑️ Smazat záznam dne</button>
+  </div>
+</div>
+
+<!-- Přehled -->
+<div id="tab-prehled" class="tab hidden">
+  <h3 style="text-align:center;">📅 Přehled docházky</h3>
+  <table id="recordsTable">
+    <thead>
+      <tr><th>Datum</th><th>Typ</th><th>Příchod</th><th>Odchod</th><th>Hodiny</th><th>Hrubá</th><th>Čistá</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div id="summaryBox" class="summary hidden"></div>
+  <div style="text-align:center;margin:12px;">
+    <button id="printBtn">🖨️ Tisk</button>
+    <button id="pdfMonthBtn">📅 Měsíční PDF</button>
+    <button id="pdfYearBtn">📘 Roční PDF</button>
+  </div>
+</div>
+
+<!-- Nastavení -->
+<div id="tab-nastaveni" class="tab hidden">
+  <h3 style="text-align:center;">⚙️ Nastavení a benefity</h3>
+  <div class="card" style="text-align:left;">
+    <label>Hodinová mzda (Kč):</label><br><input id="wageInput" type="number"><br>
+    <label>Pracovní doba (h/den):</label><br><input id="hoursInput" type="number"><br>
+    <label>Počet dní dovolené / rok:</label><br><input id="vacDaysInput" type="number"><br>
+    <label>Stravné / den (Kč):</label><br><input id="mealInput" type="number"><br>
+    <label>Údržba oděvu / měsíc (Kč):</label><br><input id="clothesInput" type="number"><br>
+    <label>Příspěvek odborům (%):</label><br><input id="unionInput" type="number"><br>
+    <label>Měna:</label><br>
+    <select id="currencySelect"><option>Kč</option><option>€</option><option>$</option></select><br><br>
+    <button id="saveSettingsBtn">💾 Uložit nastavení</button>
+    <button id="resetSettingsBtn">♻️ Obnovit výchozí</button>
+  </div>
+
+  <div class="card">
+    <h4>Licence</h4>
+    <div>Aktuální režim: <b id="licenseMode">Free</b></div>
+    <input id="licenseInput" type="text" placeholder="Zadej klíč (ROMAN2025)" class="hidden">
+  </div>
+</div>
+
+<!-- Navigace -->
+<div class="navbar">
+  <button id="btn-dochazka" class="active">🏠</button>
+  <button id="btn-prehled">📅</button>
+  <button id="btn-nastaveni">⚙️</button>
+</div>
+
+<footer style="text-align:center;padding:12px;color:#555;font-size:.85em;">
+ © 2025 Roman F. Apps • <span id="footerMode">Režim: Free</span>
+</footer>
+
+<script>
+window.onload = function() {
+let records = JSON.parse(localStorage.getItem("records") || "[]");
+let settings = JSON.parse(localStorage.getItem("settings") || "{}");
+let licenseMode = localStorage.getItem("licenseMode") || "Free";
+
+function pad(n){return n<10?"0"+n:n;}
+function formatDate(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+
+function showTab(id){
+ document.querySelectorAll('.tab').forEach(t=>t.classList.add('hidden'));
+ document.querySelectorAll('.navbar button').forEach(b=>b.classList.remove('active'));
+ document.getElementById("tab-"+id).classList.remove('hidden');
+ document.getElementById("btn-"+id).classList.add('active');
+ if(id==="prehled") renderTable();
+}
+document.getElementById("btn-dochazka").onclick=()=>showTab("dochazka");
+document.getElementById("btn-prehled").onclick=()=>showTab("prehled");
+document.getElementById("btn-nastaveni").onclick=()=>showTab("nastaveni");
+
+function calcCista(r){
+ let s=settings,h=r.hours||0;
+ let hruba=h*(s.wage||170);
+ let social=hruba*0.065;
+ let zdravotni=hruba*0.045;
+ let zaklad=hruba-social-zdravotni;
+ let dan=Math.max(0,zaklad*0.15-2570);
+ let cista=hruba-social-zdravotni-dan;
+ cista-=hruba*((s.union||1)/100);
+ cista+=(s.meal||120)+((s.clothes||300)/22);
+ r.hruba=hruba;r.cista=cista;
+}
+
+function recalc(r){
+ if(r.type==="Dovolená")r.hours=(settings.workHours||7.5);
+ else if(r.in&&r.out){
+  const[ih,im]=r.in.split(":").map(Number),[oh,om]=r.out.split(":").map(Number);
+  r.hours=Math.max(0,(oh+om/60)-(ih+im/60));
+ }else r.hours=0;calcCista(r);
+}
+
+function saveRecords(){localStorage.setItem("records",JSON.stringify(records));}
+function getToday(){return records.find(r=>r.date===formatDate(new Date()));}
+
+function renderToday(){
+ const r=getToday(),e=document.getElementById("todayInfo"),cur=settings.currency||"Kč";
+ if(!r){e.innerText="Zatím žádný záznam";return;}
+ e.innerHTML=`${r.type==="Dovolená"?"🏖️ Dovolená":"Práce"}<br>Příchod: ${r.in||"-"} | Odchod: ${r.out||"-"}<br>${(r.hours||0).toFixed(2)} h • Hrubá: ${(r.hruba||0).toFixed(0)} ${cur} • Čistá: ${(r.cista||0).toFixed(0)} ${cur}`;
+}
+
+document.getElementById("manualSave").onclick=()=>{
+ const d=document.getElementById("manualDate").value||formatDate(new Date());
+ const i=document.getElementById("manualIn").value,o=document.getElementById("manualOut").value;
+ if(!i||!o){alert("Zadej časy!");return;}
+ let r=records.find(x=>x.date===d)||{date:d,type:"Práce"};r.in=i;r.out=o;recalc(r);
+ if(!records.includes(r))records.push(r);
+ saveRecords();renderToday();
+};
+document.getElementById("deleteDay").onclick=()=>{
+ const d=document.getElementById("manualDate").value||formatDate(new Date());
+ records=records.filter(x=>x.date!==d);saveRecords();renderToday();
+};
+document.getElementById("inBtn").onclick=()=>addTime("in");
+document.getElementById("outBtn").onclick=()=>addTime("out");
+document.getElementById("vacBtn").onclick=()=>{addVacation();};
+
+function addTime(t){
+ const d=formatDate(new Date());
+ let r=records.find(x=>x.date===d)||{date:d,type:"Práce"};
+ const time=new Date().toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});
+ if(t==="in")r.in=time;else r.out=time;recalc(r);
+ if(!records.includes(r))records.push(r);
+ saveRecords();renderToday();
+}
+function addVacation(){
+ const d=formatDate(new Date());
+ let r=records.find(x=>x.date===d)||{date:d};r.type="Dovolená";recalc(r);
+ if(!records.includes(r))records.push(r);saveRecords();renderToday();
+}
+
+function renderTable(){
+ const tb=document.querySelector("#recordsTable tbody");tb.innerHTML="";
+ const cur=settings.currency||"Kč";let sumH=0,sumHr=0,sumC=0;
+ records.forEach(r=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td>${r.date}</td><td>${r.type||"Práce"}</td><td>${r.in||"-"}</td><td>${r.out||"-"}</td><td>${(r.hours||0).toFixed(2)}</td><td>${(r.hruba||0).toFixed(0)} ${cur}</td><td>${(r.cista||0).toFixed(0)} ${cur}</td>`;
+  tb.appendChild(tr);sumH+=r.hours||0;sumHr+=r.hruba||0;sumC+=r.cista||0;
+ });
+ const s=document.getElementById("summaryBox");
+ s.classList.remove("hidden");
+ s.innerHTML=`📊 Souhrn:<br>Celkem hodin: <b>${sumH.toFixed(2)}</b><br>Hrubá: <b>${sumHr.toFixed(0)} ${cur}</b><br>Čistá: <b>${sumC.toFixed(0)} ${cur}</b>`;
+}
+
+document.getElementById("pdfMonthBtn").onclick=()=>alert("PDF export je připraven pro offline režim 💾");
+document.getElementById("pdfYearBtn").onclick=()=>alert("Roční PDF export bude dostupný ve verzi Pro 📘");
+
+function loadSettings(){
+ wageInput.value=settings.wage||170;hoursInput.value=settings.workHours||7.5;
+ vacDaysInput.value=settings.vacDays||25;mealInput.value=settings.meal||120;
+ clothesInput.value=settings.clothes||300;unionInput.value=settings.union||1;
+ currencySelect.value=settings.currency||"Kč";
+}
+function saveSettings(){
+ settings={wage:parseFloat(wageInput.value)||170,workHours:parseFloat(hoursInput.value)||7.5,vacDays:parseFloat(vacDaysInput.value)||25,meal:parseFloat(mealInput.value)||120,clothes:parseFloat(clothesInput.value)||300,union:parseFloat(unionInput.value)||1,currency:currencySelect.value||"Kč"};
+ localStorage.setItem("settings",JSON.stringify(settings));
+ alert("✅ Nastavení uloženo");
+}
+function resetSettings(){localStorage.removeItem("settings");settings={};loadSettings();alert("🔄 Výchozí hodnoty obnoveny");}
+document.getElementById("saveSettingsBtn").onclick=saveSettings;
+document.getElementById("resetSettingsBtn").onclick=resetSettings;
+loadSettings();
+
+let clickCount=0;
+document.querySelector("h1").onclick=()=>{clickCount++;if(clickCount>=5){document.getElementById("licenseInput").classList.remove("hidden");alert("🗝️ Tajné pole odemčeno!");clickCount=0;}};
+document.getElementById("licenseInput").onchange=(e)=>{if(e.target.value==="ROMAN2025"){licenseMode="Master Developer";localStorage.setItem("licenseMode","Master Developer");document.getElementById("licenseMode").innerText="Master Developer";document.getElementById("footerMode").innerText="Režim: Master Developer";alert("✅ Licence ROMAN2025 aktivována");}else alert("❌ Neplatný klíč");};
+
+document.getElementById("licenseMode").innerText=licenseMode;
+document.getElementById("footerMode").innerText="Režim: "+licenseMode;
+
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").then(()=>console.log("✅ Service Worker aktivní")).catch(err=>console.log("SW chyba:",err));}
+renderToday();
+};
+</script>
+</body>
+</html>
